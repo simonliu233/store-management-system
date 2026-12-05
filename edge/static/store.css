@@ -1,0 +1,13 @@
+[hidden] { display: none !important; }
+#store-workbench > .card { margin-block: 1rem; }
+#store-workbench form { margin-block: .75rem; }
+#store-workbench .check { display: flex; gap: .55rem; align-items: center; }
+#store-workbench .check input { width: auto; }
+#store-workbench .capture { display: flex; flex-wrap: wrap; gap: 1rem; }
+#store-workbench .capture video, #store-workbench .capture img { width: min(100%, 24rem); border-radius: .5rem; }
+#store-workbench .member-summary { padding: 1rem; margin: .75rem 0; border: 1px solid #396984; border-radius: .65rem; }
+#store-workbench p[role="status"] { overflow-wrap: anywhere; }
+#store-workbench p[role="status"]:empty { display: none; }
+#store-workbench p[data-error="true"] { color: #ffb7b7; }
+#store-workbench details { margin-top: .75rem; }
+#store-workbench summary { cursor: pointer; }

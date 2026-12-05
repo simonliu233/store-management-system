@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "event_id": "b9aba184-7f66-4e8e-a564-dc2dc625d350",
+      "type": "footfall.crossed",
+      "occurred_at": "2026-12-02T15:59:10Z",
+      "payload": {"direction": "in", "counter_revision": 1}
+    },
+    {
+      "event_id": "3c5c442a-b73c-4eb9-accb-f90b0d221463",
+      "type": "footfall.coverage_minute",
+      "occurred_at": "2026-12-02T16:00:00Z",
+      "payload": {"minute_start_utc": "2026-12-02T15:59:00Z", "processed_seconds": 60, "expected_in": 1, "expected_out": 0}
+    }
+  ]
+}

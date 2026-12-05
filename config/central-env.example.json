@@ -1,0 +1,11 @@
+{
+  "FT_MIGRATION_URL": "postgresql+psycopg://ft_owner:REPLACE@127.0.0.1:5432/store_system",
+  "FT_DB_RUNTIME_PASSWORD": "REPLACE",
+  "FT_DATABASE_URL": "postgresql+psycopg://ft_api:REPLACE@127.0.0.1:5432/store_system",
+  "FT_TEMPLATE_KEYS": "{\"v1\":\"REPLACE_WITH_BASE64_OF_32_BYTES\"}",
+  "FT_ACTIVE_TEMPLATE_KEY": "v1",
+  "FT_ALLOWED_HOSTS": "central.example.test",
+  "FT_LOCAL_AI_URL": "http://127.0.0.1:11435",
+  "FT_LOCAL_AI_MODEL": "",
+  "FT_LOCAL_AI_KEY": ""
+}

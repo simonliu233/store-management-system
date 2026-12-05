@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中央後台 · 店鋪管理系統</title>
+<link rel="stylesheet" href="/assets/dashboard.css">
+<script src="/assets/chart.umd.js" defer></script>
+<script src="/assets/closing-reports.js" defer></script>
+<script src="/assets/dashboard.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="identity"><div><strong>店鋪管理系統</strong><span>中央後台</span></div></div>
+  <div id="account" class="account" hidden><span id="staff-name"></span><button id="sign-out" class="outline">登出</button></div>
+</header>
+<main>
+  <section id="login" class="login-card">
+    <h1>員工登入</h1>
+    <form method="post" id="login-form">
+      <label>帳號<input name="username" autocomplete="username" required maxlength="64"></label>
+      <label>密碼<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+      <button class="primary">登入</button>
+      <p id="login-message" role="status"></p>
+    </form>
+    <p class="account-prompt">已有邀請碼？ <a href="/register">註冊員工帳戶</a></p>
+  </section>
+  <section id="portal" hidden>
+    <div class="title-row"><div><h1 id="store-title">門店營運</h1><p id="report-status" role="status"></p></div>
+      <label>匯出報表<select id="export-kind">
+        <option value="footfall">進出人流</option><option value="revenue">收銀淨額</option><option value="orders">付款小票</option>
+        <option value="refunds">退款小票</option><option value="devices">裝置狀態</option><option value="visits">會員到店</option>
+      </select></label><button id="csv" class="outline">下載 CSV</button>
+    </div>
+    <form id="filters" class="filters">
+      <label>門店<select id="store" required></select></label>
+      <label>起始日<input id="date-from" type="date" required></label>
+      <label>結束日（含）<input id="date-end" type="date" required></label>
+      <label>人流時段<select id="bucket"><option value="hour">按小時</option><option value="day">按日</option></select></label>
+      <button class="primary">更新</button>
+    </form>
+    <div class="metrics">
+      <article><h2>入店</h2><strong id="total-in">—</strong><p>每次有效入店各計一次</p></article>
+      <article><h2>離店</h2><strong id="total-out">—</strong><p>每次有效離店各計一次</p></article>
+      <article><h2>收銀淨額</h2><strong id="total-net">—</strong><p>當期收到的付款減去當期退款</p><small id="revenue-status" role="status"></small></article>
+      <article><h2>會員到店</h2><strong id="total-visits">—</strong><p>會員每店每日最多計一次</p><small id="visits-status" role="status"></small></article>
+    </div>
+    <div class="report-grid">
+      <section class="panel traffic-panel">
+        <div class="section-header"><h2>進出人流</h2><p id="coverage-summary"></p></div>
+        <small id="traffic-status" role="status"></small><div class="plot"><canvas id="traffic" aria-label="進出人流折線圖" role="img"></canvas></div>
+        <details><summary>時段與覆蓋明細</summary><div id="footfall-table" class="scroll"></div></details>
+      </section>
+      <section class="panel"><h2>裝置狀態</h2><small id="devices-status" role="status"></small><div id="devices"></div></section>
+    </div>
+    <section id="comparison" class="panel" hidden>
+      <div class="section-header"><h2>多店比較</h2><button id="compare" class="outline" type="button">比較授權門店</button></div>
+      <label>比較門店（選擇 2 至 20 間）<select id="compare-stores" multiple size="5"></select></label>
+      <p id="comparison-scope" role="status"></p>
+      <div id="comparison-table" class="scroll"></div>
+    </section>
+    <div class="report-grid">
+      <section class="panel"><h2>付款小票</h2><small id="orders-status" role="status"></small><div id="payments" class="scroll"></div>
+        <div class="pager"><button id="previous" class="outline" disabled>上一頁</button><button id="next" class="outline" disabled>下一頁</button></div>
+      </section>
+      <section class="panel"><h2>退款小票</h2><div id="refunds" class="scroll"></div></section>
+    </div>
+    <section id="closing-panel" class="panel" hidden>
+      <h2>營運總結</h2>
+      <div class="closing-controls">
+        <label>報告類型<select id="closing-cadence"><option value="daily">每日結單</option>
+          <option value="monthly">月度分析</option></select></label>
+        <label>按日期查閱<input id="closing-period" type="date"></label>
+        <label>日期與版本<select id="closing-date" disabled></select></label>
+        <button id="closing-refresh" class="outline" type="button">重新載入</button>
+      </div>
+      <p id="closing-status" role="status"></p>
+      <div id="closing-detail" hidden>
+        <p id="closing-time"></p>
+        <dl id="closing-metrics" class="closing-metrics"></dl>
+        <div id="closing-periods"></div>
+        <div id="closing-cash" class="scroll"></div>
+        <section aria-label="結單後對帳">
+          <p id="closing-reconciliation" role="status"></p>
+          <div id="closing-receipts" class="scroll"></div>
+          <button id="closing-receipts-prev" type="button" hidden>上一頁補入小票</button>
+          <button id="closing-receipts-next" type="button" hidden>下一頁補入小票</button>
+        </section>
+        <div id="closing-staff-block" class="closing-section">
+          <h3>當日打卡員工</h3>
+          <div id="closing-staff" class="scroll"></div>
+        </div>
+        <div id="closing-month-block" class="closing-section" hidden>
+          <h3>AI 月度分析</h3>
+          <p id="closing-ai-status" role="status"></p>
+          <div id="closing-ai-result" hidden>
+            <p id="closing-ai-summary"></p>
+            <h4>營運觀察</h4><ul id="closing-observations"></ul>
+            <h4>後續建議</h4><ul id="closing-actions"></ul>
+          </div>
+          <details><summary>每日人流與收銀淨額</summary><div id="closing-days" class="scroll"></div></details>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="workflow">
+      <div class="section-header"><h2>營運資料審批</h2><button type="button" class="outline" id="new-change" hidden>提出修改</button></div>
+      <form method="post" id="change-form" class="change-form" hidden>
+        <label>類型<select name="kind"><option value="footfall.adjust">人流修正</option><option value="pos.order_paid">補登付款</option><option value="pos.refund_issued">補登退款</option><option value="pos.return_recorded">登記退貨</option></select></label>
+        <label>發生時間（留空使用送審時的伺服器時間）<input name="effective" type="datetime-local" step="1"></label>
+        <div id="count-fields" class="fields">
+          <label>入店調整<input type="number" name="ins" value="0" min="-100000" max="100000" required></label>
+          <label>離店調整<input type="number" name="outs" value="0" min="-100000" max="100000" required></label>
+        </div>
+        <div id="pos-fields" class="fields" hidden>
+          <label>付款小票號<input name="order" maxlength="64"></label>
+          <label id="refund-field" hidden>退款小票號<input name="refund" maxlength="64"></label>
+          <label id="change-amount"><span id="change-currency">金額</span><input type="number" min="0.01" step="0.01" name="amount"><output id="amount-preview" aria-live="polite"></output></label>
+          <label id="change-return-no" hidden>退貨單號<input name="return_no" maxlength="64"></label>
+          <label id="change-return-quantity" hidden>人工申報退貨件數<input type="number" min="1" max="100000" name="quantity"></label>
+        </div>
+        <label>修改原因<input name="reason" required maxlength="500"></label>
+        <p id="change-message" role="status"></p><button class="primary">送出申請</button>
+      </form>
+      <label>審批清單（所有日期）<select id="change-status-filter"><option value="">所有狀態</option><option value="pending">待批</option><option value="approved">已核准</option><option value="rejected">已駁回</option></select></label>
+      <small id="changes-status" role="status"></small><p id="change-count" role="status"></p><div id="changes" class="scroll"></div>
+      <div class="pager"><button id="changes-previous" class="outline" disabled>上一頁申請</button>
+        <button id="changes-next" class="outline" disabled>下一頁申請</button></div>
+    </section>
+    <section id="audit" class="panel" hidden>
+      <div class="section-header"><h2>會員操作稽核</h2><button id="load-audit" type="button" class="outline">載入最近紀錄</button></div>
+      <div id="audit-table" class="scroll"></div>
+    </section>
+  </section>
+</main>
+<dialog id="review-dialog">
+  <form method="post" id="review-form">
+    <h2 id="review-title">審批申請</h2>
+    <p id="review-details"></p>
+    <label id="reject-reason-field" hidden>駁回原因<select name="reject_reason">
+      <option value="">請選擇</option><option>金額不符</option><option>原票號有誤</option>
+      <option>資料不完整</option><option value="其他">其他（請填寫備註）</option></select></label>
+    <label>覆核備註<textarea name="note" maxlength="500"></textarea></label>
+    <p id="review-message" role="status"></p>
+    <div class="dialog-actions"><button type="button" class="outline" id="cancel-review">取消</button><button class="primary">確認</button></div>
+  </form>
+</dialog>
+</body>
+</html>

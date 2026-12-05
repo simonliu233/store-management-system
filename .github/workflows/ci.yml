@@ -1,0 +1,51 @@
+name: Multi-store operations tests
+
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  central:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ft_ci_owner
+          POSTGRES_PASSWORD: ci-only-ephemeral-owner
+          POSTGRES_DB: multistore_ops_ci
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U ft_ci_owner -d multistore_ops_ci" --health-interval 2s --health-timeout 5s --health-retries 25
+    env:
+      FT_MIGRATION_URL: postgresql+psycopg://ft_ci_owner:ci-only-ephemeral-owner@127.0.0.1:5432/multistore_ops_ci
+      FT_DATABASE_URL: postgresql+psycopg://ft_api:ci-only-ephemeral-api-password@127.0.0.1:5432/multistore_ops_ci
+      FT_DB_RUNTIME_PASSWORD: ci-only-ephemeral-api-password
+      FT_TEST_DATABASE: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: python -m pip install './central[test]'
+      - name: PostgreSQL integration
+        run: |
+          export FT_ACTIVE_TEMPLATE_KEY=v1
+          export FT_TEMPLATE_KEYS="$(python -c 'import base64,json,secrets; print(json.dumps({"v1":base64.b64encode(secrets.token_bytes(32)).decode()}))')"
+          python -m pytest tests/e2e -q -p no:cacheprovider
+      - run: |
+          node --check central/app/static/dashboard.js
+          node --check central/app/static/register.js
+          node --check central/app/static/closing-reports.js
+
+  edge:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.10"}
+      - run: python -m pip install pytest Flask==3.0.3 Flask-WTF==1.2.2 numpy==1.26.3 opencv-python-headless==4.10.0.84 tzdata 'Pillow>=10.4,<13'
+      - run: python -m pytest edge/tests -q -p no:cacheprovider
+      - run: node --check edge/static/store.js
+      - run: node --check vision/static/camera.js

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "multistore-ops-central"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.121,<1",
+  "uvicorn>=0.38,<1",
+  "SQLAlchemy>=2.0.44,<3",
+  "alembic>=1.17,<2",
+  "psycopg[binary]>=3.2.12,<4",
+  "cryptography>=46,<50",
+  "jinja2>=3.1.6,<4",
+  "tzdata",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10", "httpx>=0.28,<1", "jsonschema>=4.23,<5"]
+
+[tool.setuptools]
+packages = ["central", "central.app"]
+package-dir = {central = "."}
+
+[tool.setuptools.package-data]
+"central.app" = ["templates/*.html", "static/*"]

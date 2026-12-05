@@ -1,0 +1,14 @@
+{
+  "device_id": "00000000-0000-4000-8000-000000000001",
+  "store_id": "00000000-0000-4000-8000-000000000002",
+  "store_name": "Example Store",
+  "central_url": "https://central.example.test",
+  "device_key_file": "store-device.key",
+  "data_dir": "store-device-data",
+  "timezone": "Asia/Hong_Kong",
+  "currency": "HKD",
+  "forward_is_entry": true,
+  "counter_revision": 1,
+  "camera_index": 0,
+  "demo_frames": false
+}

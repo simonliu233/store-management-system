@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>註冊員工帳戶 · 店鋪管理系統</title>
+<link rel="stylesheet" href="/assets/dashboard.css">
+<script src="/assets/register.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="identity"><span class="mark" aria-hidden="true">MS</span><strong>店鋪管理系統</strong></div>
+  <a class="masthead-link" href="/dashboard">返回登入</a>
+</header>
+<main>
+  <section class="login-card registration-card" aria-labelledby="register-title">
+    <h1 id="register-title">註冊員工帳戶</h1>
+    <p class="register-intro">職位在註冊後固定。請選擇與邀請碼相符的職位。</p>
+    <form method="post" id="register-form">
+      <label>帳號
+        <input name="username" autocomplete="username" required minlength="3" maxlength="40"
+               aria-describedby="username-help" autocapitalize="none" spellcheck="false">
+        <small id="username-help">3 至 40 個英文字母、數字、點、底線或連字號，首字為英文字母或數字。</small>
+      </label>
+      <label>職位
+        <select name="position" required>
+          <option value="" disabled selected>請選擇職位</option>
+          {% for value, label in positions.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>邀請碼<input name="invitation" type="password" autocomplete="off" required minlength="43" maxlength="43"></label>
+      <label>密碼<input type="password" name="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+      <label>確認密碼<input type="password" name="password_confirmation" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+      <button class="primary" type="submit">建立帳戶</button>
+    </form>
+    <p id="register-status" class="register-status" role="status" aria-live="polite"></p>
+    <a id="continue-login" class="primary account-link" href="/dashboard" hidden>前往登入</a>
+  </section>
+</main>
+</body>
+</html>

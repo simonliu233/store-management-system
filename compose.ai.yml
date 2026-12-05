@@ -1,0 +1,16 @@
+services:
+  api:
+    environment:
+      FT_LOCAL_AI_URL: http://ollama:11434
+      FT_LOCAL_AI_MODEL: ${FT_LOCAL_AI_MODEL-qwen2.5:0.5b}
+    depends_on:
+      ollama:
+        condition: service_started
+  ollama:
+    image: ollama/ollama
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - local_models:/root/.ollama
+volumes:
+  local_models:

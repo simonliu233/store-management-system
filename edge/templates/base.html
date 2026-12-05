@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}店鋪管理系統{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='local.css') }}">
+{% block styles %}{% endblock %}
+</head>
+<body>
+<header>
+  <a class="brand" href="{{ url_for('home_page') }}">店鋪管理系統 <small>{{ config.EDGE_DEVICE.store_name }}</small></a>
+  <nav>
+    {% if g.operator %}
+    <a href="{{ url_for('store.home') }}">門店工作台</a>
+    {% if g.operator.profile.role == 'store_manager' %}<a href="{{ url_for('flow.index') }}">雙向人流</a>{% endif %}
+    <a href="{{ config.EDGE_DEVICE.central_url }}/dashboard">營運報表</a>
+    <form method="post" action="{{ url_for('store.sign_out') }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">登出 {{ g.operator.profile.username }}</button>
+    </form>
+    {% else %}
+    <a href="{{ config.EDGE_DEVICE.central_url }}/register">註冊中央帳戶</a>
+    {% endif %}
+  </nav>
+</header>
+<main>{% block content %}{% endblock %}</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

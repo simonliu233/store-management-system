@@ -1,0 +1,653 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "events": {
+      "items": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "format": "uuid",
+                "title": "Event Id",
+                "type": "string"
+              },
+              "type": {
+                "const": "footfall.crossed"
+              },
+              "occurred_at": {
+                "format": "date-time",
+                "title": "Occurred At",
+                "type": "string"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "direction": {
+                    "enum": [
+                      "in",
+                      "out"
+                    ],
+                    "title": "Direction",
+                    "type": "string"
+                  },
+                  "counter_revision": {
+                    "maximum": 2147483647,
+                    "minimum": 1,
+                    "title": "Counter Revision",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "direction",
+                  "counter_revision"
+                ],
+                "title": "Crossing",
+                "type": "object"
+              }
+            },
+            "required": [
+              "event_id",
+              "type",
+              "occurred_at",
+              "payload"
+            ],
+            "title": "Event",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "format": "uuid",
+                "title": "Event Id",
+                "type": "string"
+              },
+              "type": {
+                "const": "footfall.coverage_minute"
+              },
+              "occurred_at": {
+                "format": "date-time",
+                "title": "Occurred At",
+                "type": "string"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "revision": {
+                    "default": 1,
+                    "maximum": 2147483647,
+                    "minimum": 1,
+                    "title": "Revision",
+                    "type": "integer"
+                  },
+                  "minute_start_utc": {
+                    "format": "date-time",
+                    "title": "Minute Start Utc",
+                    "type": "string"
+                  },
+                  "processed_seconds": {
+                    "maximum": 60,
+                    "minimum": 0,
+                    "title": "Processed Seconds",
+                    "type": "integer"
+                  },
+                  "expected_in": {
+                    "maximum": 100000,
+                    "minimum": 0,
+                    "title": "Expected In",
+                    "type": "integer"
+                  },
+                  "expected_out": {
+                    "maximum": 100000,
+                    "minimum": 0,
+                    "title": "Expected Out",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "minute_start_utc",
+                  "processed_seconds",
+                  "expected_in",
+                  "expected_out"
+                ],
+                "title": "Coverage",
+                "type": "object"
+              }
+            },
+            "required": [
+              "event_id",
+              "type",
+              "occurred_at",
+              "payload"
+            ],
+            "title": "Event",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "format": "uuid",
+                "title": "Event Id",
+                "type": "string"
+              },
+              "type": {
+                "const": "member.visit_confirmed"
+              },
+              "occurred_at": {
+                "format": "date-time",
+                "title": "Occurred At",
+                "type": "string"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "member_check_id": {
+                    "format": "uuid",
+                    "title": "Member Check Id",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "member_check_id"
+                ],
+                "title": "Visit",
+                "type": "object"
+              }
+            },
+            "required": [
+              "event_id",
+              "type",
+              "occurred_at",
+              "payload"
+            ],
+            "title": "Event",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "format": "uuid",
+                "title": "Event Id",
+                "type": "string"
+              },
+              "type": {
+                "const": "pos.order_paid"
+              },
+              "occurred_at": {
+                "format": "date-time",
+                "title": "Occurred At",
+                "type": "string"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "pos_order_no": {
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,63}$",
+                    "title": "Pos Order No",
+                    "type": "string"
+                  },
+                  "member_check_id": {
+                    "anyOf": [
+                      {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Member Check Id"
+                  },
+                  "currency": {
+                    "pattern": "^[A-Z]{3}$",
+                    "title": "Currency",
+                    "type": "string"
+                  },
+                  "amount_minor": {
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000000,
+                    "title": "Amount Minor",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "pos_order_no",
+                  "currency",
+                  "amount_minor"
+                ],
+                "title": "Payment",
+                "type": "object"
+              }
+            },
+            "required": [
+              "event_id",
+              "type",
+              "occurred_at",
+              "payload"
+            ],
+            "title": "Event",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "format": "uuid",
+                "title": "Event Id",
+                "type": "string"
+              },
+              "type": {
+                "const": "pos.refund_issued"
+              },
+              "occurred_at": {
+                "format": "date-time",
+                "title": "Occurred At",
+                "type": "string"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "pos_order_no": {
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,63}$",
+                    "title": "Pos Order No",
+                    "type": "string"
+                  },
+                  "pos_refund_no": {
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,63}$",
+                    "title": "Pos Refund No",
+                    "type": "string"
+                  },
+                  "currency": {
+                    "pattern": "^[A-Z]{3}$",
+                    "title": "Currency",
+                    "type": "string"
+                  },
+                  "amount_minor": {
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000000000,
+                    "title": "Amount Minor",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "pos_order_no",
+                  "pos_refund_no",
+                  "currency",
+                  "amount_minor"
+                ],
+                "title": "Refund",
+                "type": "object"
+              }
+            },
+            "required": [
+              "event_id",
+              "type",
+              "occurred_at",
+              "payload"
+            ],
+            "title": "Event",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "event_id": {
+                "format": "uuid",
+                "title": "Event Id",
+                "type": "string"
+              },
+              "type": {
+                "const": "ops.change_requested"
+              },
+              "occurred_at": {
+                "format": "date-time",
+                "title": "Occurred At",
+                "type": "string"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "grant_id": {
+                    "format": "uuid",
+                    "title": "Grant Id",
+                    "type": "string"
+                  },
+                  "change": {
+                    "$ref": "#/$defs/Change"
+                  }
+                },
+                "required": [
+                  "grant_id",
+                  "change"
+                ],
+                "title": "QueuedChange",
+                "type": "object"
+              }
+            },
+            "required": [
+              "event_id",
+              "type",
+              "occurred_at",
+              "payload"
+            ],
+            "title": "Event",
+            "type": "object"
+          }
+        ]
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Events",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "events"
+  ],
+  "title": "Batch",
+  "type": "object",
+  "$defs": {
+    "Change": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "request_id": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            },
+            "kind": {
+              "const": "footfall.adjust"
+            },
+            "effective_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Effective At"
+            },
+            "payload": {
+              "additionalProperties": false,
+              "properties": {
+                "in_delta": {
+                  "maximum": 100000,
+                  "minimum": -100000,
+                  "title": "In Delta",
+                  "type": "integer"
+                },
+                "out_delta": {
+                  "maximum": 100000,
+                  "minimum": -100000,
+                  "title": "Out Delta",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "in_delta",
+                "out_delta"
+              ],
+              "title": "CountAdjustment",
+              "type": "object"
+            },
+            "reason": {
+              "maxLength": 500,
+              "minLength": 1,
+              "title": "Reason",
+              "type": "string"
+            }
+          },
+          "required": [
+            "request_id",
+            "kind",
+            "payload",
+            "reason"
+          ],
+          "title": "Change",
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "request_id": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            },
+            "kind": {
+              "const": "pos.order_paid"
+            },
+            "effective_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Effective At"
+            },
+            "payload": {
+              "additionalProperties": false,
+              "properties": {
+                "pos_order_no": {
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,63}$",
+                  "title": "Pos Order No",
+                  "type": "string"
+                },
+                "member_check_id": {
+                  "anyOf": [
+                    {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Member Check Id"
+                },
+                "currency": {
+                  "pattern": "^[A-Z]{3}$",
+                  "title": "Currency",
+                  "type": "string"
+                },
+                "amount_minor": {
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000000,
+                  "title": "Amount Minor",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "pos_order_no",
+                "currency",
+                "amount_minor"
+              ],
+              "title": "Payment",
+              "type": "object"
+            },
+            "reason": {
+              "maxLength": 500,
+              "minLength": 1,
+              "title": "Reason",
+              "type": "string"
+            }
+          },
+          "required": [
+            "request_id",
+            "kind",
+            "payload",
+            "reason"
+          ],
+          "title": "Change",
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "request_id": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            },
+            "kind": {
+              "const": "pos.refund_issued"
+            },
+            "effective_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Effective At"
+            },
+            "payload": {
+              "additionalProperties": false,
+              "properties": {
+                "pos_order_no": {
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,63}$",
+                  "title": "Pos Order No",
+                  "type": "string"
+                },
+                "pos_refund_no": {
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,63}$",
+                  "title": "Pos Refund No",
+                  "type": "string"
+                },
+                "currency": {
+                  "pattern": "^[A-Z]{3}$",
+                  "title": "Currency",
+                  "type": "string"
+                },
+                "amount_minor": {
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000000,
+                  "title": "Amount Minor",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "pos_order_no",
+                "pos_refund_no",
+                "currency",
+                "amount_minor"
+              ],
+              "title": "Refund",
+              "type": "object"
+            },
+            "reason": {
+              "maxLength": 500,
+              "minLength": 1,
+              "title": "Reason",
+              "type": "string"
+            }
+          },
+          "required": [
+            "request_id",
+            "kind",
+            "payload",
+            "reason"
+          ],
+          "title": "Change",
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "request_id": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            },
+            "kind": {
+              "const": "pos.return_recorded"
+            },
+            "effective_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Effective At"
+            },
+            "payload": {
+              "additionalProperties": false,
+              "properties": {
+                "pos_order_no": {
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,63}$",
+                  "title": "Pos Order No",
+                  "type": "string"
+                },
+                "pos_return_no": {
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,63}$",
+                  "title": "Pos Return No",
+                  "type": "string"
+                },
+                "quantity": {
+                  "maximum": 100000,
+                  "minimum": 1,
+                  "title": "Quantity",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "pos_order_no",
+                "pos_return_no",
+                "quantity"
+              ],
+              "title": "MerchandiseReturn",
+              "type": "object"
+            },
+            "reason": {
+              "maxLength": 500,
+              "minLength": 1,
+              "title": "Reason",
+              "type": "string"
+            }
+          },
+          "required": [
+            "request_id",
+            "kind",
+            "payload",
+            "reason"
+          ],
+          "title": "Change",
+          "type": "object"
+        }
+      ]
+    }
+  }
+}

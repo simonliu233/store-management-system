@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block content %}
+<div class="heading"><h1>人臉識別紀錄</h1><a href="{{ url_for('face.index') }}">返回識別</a></div>
+<p>同一人員在 3 分鐘內只記錄一次；相似分數採用 0 至 1 刻度，由人臉特徵距離換算。</p>
+<div class="card table-wrap"><table><thead><tr><th>日期</th><th>時間</th><th>姓名</th><th>表情估計</th><th>相似分數</th></tr></thead><tbody>
+{% for record in records %}<tr><td>{{ record.date }}</td><td>{{ record.time }}</td><td>{{ record.name }}{% if record.person_id %} <small title="{{ record.person_id }}">#{{ record.person_id[:10] }}</small>{% endif %}</td><td>{{ record.emotion }}</td><td>{{ '%.2f'|format(record.confidence) if record.name != 'Unknown' else '—' }}</td></tr>
+{% else %}<tr><td colspan="5">尚無紀錄</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

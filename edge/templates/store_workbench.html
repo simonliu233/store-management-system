@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}{{ device.store_name }}工作台 · FaceTech{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static',filename='store.css') }}">{% endblock %}
+{% block content %}
+<div id="store-workbench" data-prefix="{{ url_for('store.home') }}" data-operator="{{ operator.username }}" data-device="{{ device.id }}" data-currency="{{ device.currency }}" data-timezone="{{ device.timezone }}">
+  <div class="heading"><div><h1>{{ device.store_name }}工作台</h1><p>{{ '店長' if operator.role == 'store_manager' else '店員' }} · {{ operator.username }}</p></div>
+    <a href="{{ device.central_url }}/dashboard">營運報表與審批</a>
+  </div>
+  <section class="card">
+    <h2>門店營運</h2>
+    <form id="period" class="controls">
+      {% if operator.role == 'store_manager' %}<label>營業日<input type="date" name="date"></label>{% endif %}
+      <button>更新</button>
+    </form>
+    <p id="store-operations" role="status"></p>
+    <details id="store-period-detail" hidden><summary>已觀測時段</summary><ul id="store-observed-periods"></ul></details>
+    <p id="sync-state" role="status"></p>
+    {% if operator.role == 'store_manager' %}<details><summary>隔離事件</summary><ul id="queue-issues"></ul></details>{% endif %}
+  </section>
+  <section class="card">
+    <h2>本人上班打卡</h2>
+    <form method="post" id="check-in-form" class="controls"><button>上班打卡</button></form>
+    <p id="check-in-status" role="status"></p>
+  </section>
+  {% if operator.member_service %}
+  <section class="card">
+    <h2>會員確認</h2>
+    <p>請會員主動選擇刷臉或出示會員碼。刷臉候選亦需會員碼確認。</p>
+    <div class="controls">
+      <button id="camera-open" type="button">開啟櫃位攝影機</button>
+      <button id="camera-take" type="button" class="secondary" disabled>拍攝一張</button>
+      <label>已獲授權的照片<input type="file" id="face-photo" accept="image/jpeg,image/png"></label>
+      <button id="face-match" type="button" class="secondary" disabled>搜尋候選</button>
+    </div>
+    <div class="capture"><video id="camera-video" playsinline muted hidden></video><img id="face-preview" alt="本次照片預覽" hidden></div>
+    <p id="candidate-message" role="status"></p>
+    <form method="post" id="verify-form" class="controls">
+      <label>會員碼（可掃碼輸入）<input name="member_code" type="password" required maxlength="80" autocomplete="off"></label>
+      <button value="code">用會員碼確認</button>
+      <button id="verify-candidate" value="candidate" class="secondary" hidden>確認這位候選</button>
+    </form>
+    <div id="member-summary" class="member-summary" hidden>
+      <div><strong id="member-name"></strong><p id="member-contact"></p><p id="member-totals"></p><p id="member-expiry"></p></div>
+    </div>
+    <button id="finish-member" class="secondary" type="button">完成會員服務</button>
+    <p id="member-result" role="status"></p>
+  </section>
+  <section class="card">
+    <h2>建檔與人臉授權</h2>
+    <details><summary>建立會員{% if operator.role == "store_manager" %}／重發會員碼{% endif %}</summary>
+      <form method="post" id="new-member" class="controls">
+        <label>顯示姓名<input name="display_name" required maxlength="80"></label>
+        <label>會員編號<input name="member_no" required maxlength="64"></label>
+        <label>手機末四碼<input name="phone_last4" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></label>
+        <button value="create">建立</button>
+        {% if operator.role == "store_manager" %}
+        <label class="check"><input name="identity_verified" type="checkbox">重發前，我已當面核實會員身分及上述資料</label>
+        <button type="submit" value="reissue" class="secondary">重發會員碼並停用舊碼</button>
+        {% endif %}
+      </form>
+      <p id="new-member-result" role="status"></p>
+    </details>
+    <details><summary>登錄、換照或撤回</summary>
+      <form method="post" id="template-form" class="stack">
+        <div class="controls">
+          <label>會員 ID<input name="member_id" required maxlength="36"></label>
+          <label>會員碼<input name="member_code" type="password" required maxlength="80" autocomplete="off"></label>
+        </div>
+        <p>登錄使用上方預覽照片。請核對會員 ID，並向會員說明同一連鎖門店可使用加密人臉模板辨認。會員可撤回授權並繼續用會員碼。</p>
+        <label class="check"><input type="checkbox" name="consent">會員本人已同意同一連鎖的人臉辨認（版本 1）</label>
+        <div class="controls"><button value="enroll">登錄／換照</button><button value="revoke" class="secondary">撤回授權</button></div>
+      </form>
+      <p id="template-result" role="status"></p>
+    </details>
+  </section>
+  {% endif %}
+  <section class="card">
+    <h2>模擬 POS</h2>
+    <p>付款、退款與退貨先送交{{ '區域經理' if operator.role == 'store_manager' else '店長' }}審批，核准後才計入營運報表。</p>
+    <p id="correction-info" role="status"></p>
+    <form method="post" id="pos-form" class="controls">
+      <label>類型<select name="kind"><option value="payment">付款</option><option value="refund">退款</option><option value="return">退貨</option></select></label>
+      <label>付款小票號<input name="order" required maxlength="64"></label>
+      <label id="refund-reference" hidden>退款小票號<input name="refund" maxlength="64"></label>
+      <label id="pos-amount">金額（{{ device.currency }}）<input name="amount" type="number" required min="0.01" max="10000000" step="0.01"></label>
+      <label id="return-reference" hidden>退貨單號<input name="return_no" maxlength="64"></label>
+      <label id="return-quantity" hidden>人工申報退貨件數<input name="quantity" type="number" min="1" max="100000"></label>
+      <label>原因<input name="reason" required maxlength="500"></label>
+      {% if operator.member_service %}<label class="check" id="link-member" hidden><input name="include_member" type="checkbox">連結已確認會員</label>{% endif %}
+      {% if operator.member_service %}<div id="expired-checkout" role="alert" hidden>
+        <p>會員確認已失效，小票內容已保留。請選擇結帳方式。</p>
+        <button type="button" id="recheck-member">重新確認會員</button>
+        <button type="button" id="guest-checkout">以非會員結帳</button>
+      </div>{% endif %}
+      <output id="pos-preview" aria-live="polite"></output><button>送出申請</button>
+      <button type="button" id="cancel-correction" hidden>取消更正</button>
+    </form>
+    <p id="pos-result" role="status"></p>
+    <button type="button" id="rejections-open">查看本人被駁回的單據</button>
+    <p id="rejection-status" role="status"></p><ul id="rejections"></ul>
+    <button type="button" id="rejections-prev" disabled>上一頁</button>
+    <button type="button" id="rejections-next" disabled>下一頁</button>
+  </section>
+  {% if diagnostics %}
+  <section class="card">
+    <h2>本機診斷 · 模型估計</h2>
+    <form method="post" id="estimate-form" class="controls">
+      <label>已獲授權的單人照片<input name="image" type="file" accept="image/jpeg,image/png" required></label>
+      <button>執行診斷</button>
+    </form>
+    <p id="estimate-result" role="status"></p>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='store.js') }}" defer></script>{% endblock %}

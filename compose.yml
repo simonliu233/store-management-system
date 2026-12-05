@@ -1,0 +1,51 @@
+name: store-management-system
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ft_owner
+      POSTGRES_PASSWORD: ${FT_DB_OWNER_PASSWORD:?Run python -m scripts.init_demo}
+      POSTGRES_DB: multistore_ops
+    volumes:
+      - central_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ft_owner", "-d", "multistore_ops"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  migrate:
+    build:
+      context: .
+      dockerfile: central/Dockerfile
+    user: "${FT_LOCAL_UID:-10001}:${FT_LOCAL_GID:-10001}"
+    command: ["python", "-m", "alembic", "-c", "central/alembic.ini", "upgrade", "head"]
+    environment:
+      FT_MIGRATION_URL: postgresql+psycopg://ft_owner:${FT_DB_OWNER_PASSWORD:?Required}@db:5432/multistore_ops
+      FT_DB_RUNTIME_PASSWORD: ${FT_DB_RUNTIME_PASSWORD:?Required}
+      FT_ENABLE_DEMO: "1"
+    volumes:
+      - ./.local/demo:/srv/multistore-ops/.local/demo
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    build:
+      context: .
+      dockerfile: central/Dockerfile
+    ports:
+      - "127.0.0.1:8010:8000"
+    environment:
+      FT_DATABASE_URL: postgresql+psycopg://ft_api:${FT_DB_RUNTIME_PASSWORD:?Required}@db:5432/multistore_ops
+      FT_TEMPLATE_KEYS: ${FT_TEMPLATE_KEYS:?Required}
+      FT_ACTIVE_TEMPLATE_KEY: ${FT_ACTIVE_TEMPLATE_KEY:-v1}
+      FT_INSECURE_LOCAL: "1"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+volumes:
+  central_data:

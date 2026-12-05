@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ device.store_name }}員工登入 · 多門店營運平台{% endblock %}
+{% block content %}
+<section class="card form-card">
+  <h1>{{ device.store_name }}員工登入</h1>
+  {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>中央帳號<input name="username" required autocomplete="username" maxlength="64"></label>
+    <label>中央密碼<input name="password" type="password" required autocomplete="current-password" maxlength="256"></label>
+    <button>登入</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+**
+!central/
+!central/**
+!scripts/
+!scripts/**
+!contracts/
+!contracts/**
+**/__pycache__
+**/*.pyc
+**/*.egg-info
+**/tests/
+central/build/

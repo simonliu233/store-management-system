@@ -1,0 +1,14 @@
+{
+  "photos": {
+    "first": "D:\\StoreSystemDemo\\samples\\first.jpg",
+    "second": "D:\\StoreSystemDemo\\samples\\second.jpg",
+    "replacement": "D:\\StoreSystemDemo\\samples\\replacement.png"
+  },
+  "staff": {
+    "username": "new-demo-staff",
+    "password": "REPLACE",
+    "invitation": "REPLACE"
+  },
+  "local_username": "new-local-test",
+  "local_password": "REPLACE"
+}

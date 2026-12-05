@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block content %}
+<section class="card narrow"><h1>新增人員</h1><p>請選擇一張只有此人的清晰正面照片，檔案最多 8 MiB。新增後識別資料會自動更新。</p>
+<form data-photo-limit="{{ config.PHOTO_LIMIT }}" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>姓名<input name="name" value="{{ request.form.get('name', '') }}" maxlength="100" required></label><label>聯絡資料<input name="contact" value="{{ request.form.get('contact', '') }}" maxlength="100" required></label>
+<label>年齡<input type="number" name="age" value="{{ request.form.get('age', '') }}" min="0" max="130" required></label>
+<label>性別<select name="gender"><option value="Male" {% if request.form.get('gender') == "Male" %}selected{% endif %}>男</option><option value="Female" {% if request.form.get('gender') == "Female" %}selected{% endif %}>女</option><option value="Other" {% if request.form.get('gender') == "Other" %}selected{% endif %}>其他</option></select></label>
+<label>照片<input type="file" name="file" accept="image/jpeg,image/png" required></label><button>儲存人員</button><p role="status" data-photo-message></p></form></section>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='photo-form.js') }}" defer></script>{% endblock %}
