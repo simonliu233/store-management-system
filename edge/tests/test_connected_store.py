@@ -168,11 +168,12 @@ def active_demo():
 
 
 def test_actual_synthetic_video_from_both_edge_devices(tmp_path):
+    home, accounts = active_demo()
+
     import cv2
     import torch
     from edge.app import create_app
 
-    home, accounts = active_demo()
     torch.set_num_threads(4)
     for code in ("mk", "st"):
         settings = replace(DeviceConfig.read(home / (code + "-01.json")), data_dir=tmp_path / code)
